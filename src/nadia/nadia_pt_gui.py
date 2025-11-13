@@ -1,7 +1,9 @@
 import ipywidgets as widgets
 from IPython.display import display, Markdown, HTML
 import traceback
-from nadia.nadia_pt_fo import ParserNadia, ParserTheorem, ParserFormula
+from nadia.parser.parser_formula import ParserFormula
+from nadia.parser.parser_nadia import ParserNadia
+from nadia.parser.parser_theorem import ParserTheorem
 
 def nadia(input_proof='', input_text_assumptions=[], input_text_conclusion='', height_layout='300px',default_gentzen=False, default_fitch=False):
   layout = widgets.Layout(width='90%', height=height_layout)
@@ -48,7 +50,7 @@ def nadia(input_proof='', input_text_assumptions=[], input_text_conclusion='', h
     with output:
       try:
         result = ParserNadia.getProof(input.value)
-        if result!=None:
+        if result is not None:
           if(result.errors==[]):
               s_theorem = ParserNadia.toString(result.premisses, result.conclusion)
               l_theorem = ParserNadia.toLatex(result.premisses, result.conclusion)
@@ -64,7 +66,7 @@ def nadia(input_proof='', input_text_assumptions=[], input_text_conclusion='', h
                 msg.append(result.fitch)
               display(widgets.HTML('<br>'.join(msg)))       
           else:
-            display(HTML(rf'<font color="red">Sua demonstração contém os seguintes erros:</font>'))
+            display(HTML(r'<font color="red">Sua demonstração contém os seguintes erros:</font>'))
             for error in result.errors:
                 print(error)
       except ValueError:
@@ -86,7 +88,7 @@ def nadia_theorem(input_theorem, input_proof='', height_layout='300px',default_g
       layout=layout
       )
   premisses, conclusion = ParserTheorem.getTheorem(input_theorem)
-  if conclusion == None:
+  if conclusion is None:
     display(HTML(rf'<font color="red">{input_theorem} não é um teorema válido!</font>'))
     return
 
@@ -103,7 +105,7 @@ def nadia_theorem(input_theorem, input_proof='', height_layout='300px',default_g
     with output:
       try:
         result = ParserNadia.getProof(input.value)
-        if result!=None:
+        if result is not None:
           if(result.errors==[]):
               s_theorem = ParserNadia.toString(result.premisses, result.conclusion)
               l_theorem = ParserNadia.toLatex(result.premisses, result.conclusion)
@@ -125,7 +127,7 @@ def nadia_theorem(input_theorem, input_proof='', height_layout='300px',default_g
                 display(HTML(rf'<font color="red">Sua demostração de {s_theorem} é válida, mas é diferente da demonstração solicitada {input_theorem}!</font>'))
 
           else:
-            display(HTML(rf'<font color="red">Sua demonstração contém os seguintes erros:</font>'))
+            display(HTML(r'<font color="red">Sua demonstração contém os seguintes erros:</font>'))
             for error in result.errors:
                 print(error)
       except ValueError:
@@ -138,7 +140,6 @@ def nadia_theorem(input_theorem, input_proof='', height_layout='300px',default_g
 
 
 def is_substitutable(input_formula='', input_var ='x', input_term='a'):
-  layout = widgets.Layout(width='90%')
   run = widgets.Button(description="Verificar")
   cResult = widgets.RadioButtons(
     options=['Sim', 'Não'],
@@ -157,7 +158,7 @@ def is_substitutable(input_formula='', input_var ='x', input_term='a'):
     with output:
       try:
           f = ParserFormula.getFormula(input_formula)
-          if(f!=None):
+          if(f is None):
             if (f.is_substitutable(input_var,input_term) and cResult.value=='Sim'):
               display(HTML(r'<font color="blue">Parabéns você acertou a questão!</font>'))              
               display(HTML(rf'A variável {input_var} é substituível pelo termo {input_term} na fórmula {input_formula}.'))              
@@ -165,7 +166,7 @@ def is_substitutable(input_formula='', input_var ='x', input_term='a'):
               display(HTML(r'<font color="blue">Parabéns você acertou a questão!</font>'))              
               display(HTML(rf'A variável {input_var} não é substituível pelo termo {input_term} na fórmula {input_formula}.')) 
             else:
-              display(HTML(rf'<font color="red">Infelizmente, você errou a questão.</font>'))
+              display(HTML(r'<font color="red">Infelizmente, você errou a questão.</font>'))
           else:
             display(HTML(r'<font color="red">A definição da fórmula não está correta, verifique se todas regras foram aplicadas corretamente. Lembre-se que uma fórmula é definida pela seguinte BNF: F :== P | ~ P | P & Q | P | Q | P -> Q | P <-> Q | (P), onde P,Q (em caixa alta) são átomos.</font>'))
       except ValueError:
@@ -198,11 +199,11 @@ def verify_variables(input_string='', input_formula = ''):
       try:
           result = ParserFormula.getFormula(input_formula)
           variables = set([x.strip() for x in input.value.strip().split(";")])
-          if(result!=None):
+          if(result is not None):
             if variables==result.all_variables():
               display(HTML(r'<font color="blue">Parabéns você acertou a questão.</font>'))              
             else:
-              display(HTML(rf'<font color="red">Você errou a questão.</font>'))
+              display(HTML(r'<font color="red">Você errou a questão.</font>'))
           else:
             display(HTML(r'<font color="red">A definição da fórmula não está correta, verifique se todas regras foram aplicadas corretamente. Lembre-se que uma fórmula é definida pela seguinte BNF: F :== P | ~ P | P & Q | P | Q | P -> Q | P <-> Q | (P), onde P,Q (em caixa alta) são átomos.</font>'))
       except ValueError:
@@ -236,11 +237,11 @@ def verify_free_variables(input_string='', input_formula = ''):
       try:
           result = ParserFormula.getFormula(input_formula)
           variables = set([x.strip() for x in input.value.strip().split(";")])
-          if(result!=None):
+          if(result is not None):
             if variables==result.free_variables():
               display(HTML(r'<font color="blue">Parabéns você acertou a questão.</font>'))              
             else:
-              display(HTML(rf'<font color="red">Você errou a questão.</font>'))
+              display(HTML(r'<font color="red">Você errou a questão.</font>'))
           else:
             display(HTML(r'<font color="red">A definição da fórmula não está correta, verifique se todas regras foram aplicadas corretamente. Lembre-se que uma fórmula é definida pela seguinte BNF: F :== P | ~ P | P & Q | P | Q | P -> Q | P <-> Q | (P), onde P,Q (em caixa alta) são átomos.</font>'))
       except ValueError:
@@ -273,11 +274,11 @@ def verify_bound_variables(input_string='', input_formula = ''):
       try:
           result = ParserFormula.getFormula(input_formula)
           variables = set([x.strip() for x in input.value.strip().split(";")])
-          if(result!=None):
+          if(result is not None):
             if variables==result.bound_variables():
               display(HTML(r'<font color="blue">Parabéns você acertou a questão.</font>'))              
             else:
-              display(HTML(rf'<font color="red">Você errou a questão.</font>'))
+              display(HTML(r'<font color="red">Você errou a questão.</font>'))
           else:
             display(HTML(r'<font color="red">A definição da fórmula não está correta, verifique se todas regras foram aplicadas corretamente. Lembre-se que uma fórmula é definida pela seguinte BNF: F :== P | ~ P | P & Q | P | Q | P -> Q | P <-> Q | (P), onde P,Q (em caixa alta) são átomos.</font>'))
       except ValueError:
@@ -311,7 +312,7 @@ def verify_substitution(input_string='', input_formula = '', input_var ='x', inp
       try:
           f = ParserFormula.getFormula(input_formula)
           result = ParserFormula.getFormula(input.value)
-          if(result!=None):
+          if(result is not None):
             if result==f.substitution(input_var,input_term):
               display(HTML(r'<font color="blue">Parabéns essa é a subtituição correta:</font>'))              
               if(cLatex.value):
@@ -333,7 +334,6 @@ def verify_substitution(input_string='', input_formula = '', input_var ='x', inp
 
 
 def verify_valid_conclusion(input_assumptions, input_conclusion, result_value=False):
-  layout = widgets.Layout(width='40%')
   run = widgets.Button(description="Verificar")
   output = widgets.Output()
   wButtons = widgets.HBox([run])
@@ -356,7 +356,7 @@ def verify_valid_conclusion(input_assumptions, input_conclusion, result_value=Fa
   def on_button_run_clicked(_):
     output.clear_output()
     with output:
-      if (cResult.value==None):
+      if (cResult.value is None):
         display(HTML('<font color="red">Escolha uma das alternativas! Tente novamente!</font>'))
       elif(result_value==(cResult.value=='Sim')):
         display(HTML('<font color="blue">Parabéns, você acertou a questão.</font>'))
@@ -386,7 +386,7 @@ def verify_formula(input_string=''):
     with output:
       try:
           result = ParserFormula.getFormula(input.value)
-          if(result!=None):
+          if(result is not None):
               display(HTML(r'<font color="blue">Parabéns essa é uma fórmula da lógica:</font>'))
               if(cLatex.value):
                 s = result.toLatex(parentheses=cParentheses.value)
